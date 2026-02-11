@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Your Journal</h2>
+
+<p class="subtext">
+    Write freely about your day, emotions, or anything on your mind.
+    Your entries are saved safely in your personal journal.
+</p>
+
+<form method="POST" action="{{ url_for('journal_add') }}" class="journal-form">
+    {{ csrf_token() }}
+    <textarea name="entry" class="textarea" placeholder="Write your journal entry..." required></textarea>
+
+    <label class="mood-label">Optional: Mood score (0–10)</label>
+    <input type="number" name="mood_score" min="0" max="10" class="input">
+
+    <button class="btn primary">Save Entry</button>
+</form>
+
+<hr>
+
+<h3>Past Entries</h3>
+
+{% if entries %}
+    {% for entry in entries %}
+        <div class="journal-entry" style="position:relative;">
+            <p class="timestamp"><b>{{ entry.created_at }}</b></p>
+
+            {% if entry.mood_score %}
+                <p><b>Mood Score:</b> {{ entry.mood_score }}/10</p>
+            {% endif %}
+
+            {% if entry.mood_text %}
+                <p><b>Mood Description:</b> {{ entry.mood_text }}</p>
+            {% endif %}
+
+            <p>{{ entry.entry }}</p>
+
+            <form method="POST" action="{{ url_for('journal_delete', jid=entry.id) }}" style="margin-top:8px;">
+                {{ csrf_token() }}
+                <button class="btn small danger">Delete</button>
+            </form>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="subtext">You haven't written any journal entries yet.</p>
+{% endif %}
+
+<div style="margin-top:15px;">
+    <a href="{{ url_for('mood_history') }}" class="btn">View Mood History</a>
+</div>
+
+{% endblock %}

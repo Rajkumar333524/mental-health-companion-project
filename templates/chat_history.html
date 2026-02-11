@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Your Chat History</h2>
+<p class="subtext">Previous conversations with your mental health companion.</p>
+
+{% if chats %}
+    {% for c in chats %}
+        <div class="chat-message {{ 'user-msg' if c.sender == 'user' else 'bot-msg' }}">
+            <div class="bubble {{ 'user-bubble' if c.sender == 'user' else 'bot-bubble' }}">
+                {{ c.message | nl2br }}
+            </div>
+            <small class="timestamp">{{ c.created_at }}</small>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="subtext">No chat history available yet.</p>
+{% endif %}
+
+<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{{ url_for('chat_page') }}" class="btn">
+        Back to Chat
+    </a>
+</div>
+
+{% endblock %}

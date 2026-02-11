@@ -1,0 +1,6 @@
+Flask==2.3.3
+gunicorn
+requests
+PyPDF2
+Werkzeug
+MarkupSafe

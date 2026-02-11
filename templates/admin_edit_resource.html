@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+<div class="journal-entry">
+    <form method="POST" enctype="multipart/form-data"
+          action="{{ url_for('admin_edit_resource', rid=r.id) }}">
+        {{ csrf_token() }}
+        <label>Title</label>
+        <input name="title" type="text" style="width: 100%;" value="{{ r.title }}" required><br><br>
+
+        <label>Description</label>
+        <textarea name="description" rows="2" style="width: 100%;">{{ r.description or "" }}</textarea><br><br>
+
+        <label>Exercises / Notes</label>
+        <textarea name="exercises" rows="2" style="width: 100%;">{{ r.exercises or "" }}</textarea><br><br>
+
+        <label>URL</label>
+        <input name="url" type="url" style="width: 100%;" value="{{ r.url or '' }}"><br><br>
+
+        <label>Type</label>
+        <select name="kind" style="width: 100%;">
+            <option value="pdf" {% if r.kind == "pdf" %}selected{% endif %}>PDF</option>
+            <option value="quote" {% if r.kind == "quote" %}selected{% endif %}>Quote</option>
+            <option value="link" {% if r.kind == "link" %}selected{% endif %}>Link</option>
+            <option value="other" {% if r.kind == "other" %}selected{% endif %}>Other</option>
+        </select><br><br>
+
+        {% if r.file_path %}
+            <p>Current uploaded file:
+                <a href="{{ url_for('resource_file', rid=r.id) }}" target="_blank">
+                    {{ r.file_path }}
+                </a>
+            </p>
+            <label>Replace uploaded PDF (optional)</label><br>
+        {% else %}
+            <label>Upload PDF (optional)</label><br>
+        {% endif %}
+        <input type="file" name="file" accept=".pdf"><br><br>
+
+        <button class="btn primary" type="submit">Save Changes</button>
+        <a class="btn" href="{{ url_for('admin_home') }}">Cancel</a>
+    </form>
+
+    <!-- Delete this resource/thought -->
+    <form method="POST"
+          action="{{ url_for('admin_delete_resource', rid=r.id) }}"
+          onsubmit="return confirm('Are you sure you want to delete this thought of the day?');"
+          style="margin-top: 16px;">
+        {{ csrf_token() }}
+        <button class="btn danger" type="submit">Delete Thought</button>
+    </form>
+</div>
+
+{% endblock %}

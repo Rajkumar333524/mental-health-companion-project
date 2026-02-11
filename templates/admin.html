@@ -1,0 +1,155 @@
+{% extends "base.html" %} 
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+
+<!-- High-level stats only -->
+<div class="stats">
+    <p><b>Total users:</b> {{ total_users }}</p>
+    <p><b>Total mood entries (all users):</b> {{ total_moods }}</p>
+    <p><b>Total journal entries (all users):</b> {{ total_journals }}</p>
+</div>
+
+<hr>
+
+<!-- Thought of the day (text only) -->
+<h3>Thought of the day</h3>
+
+{% if latest_thought %}
+    <div class="thought-box">
+        <p>{{ latest_thought.text }}</p>
+        <p class="muted">For day: {{ latest_thought.day }}</p>
+
+        <form method="POST"
+              action="{{ url_for('admin_delete_thought', tid=latest_thought.id) }}"
+              onsubmit="return confirm('Delete this thought of the day AND all mood/journal entries for that date?');">
+            {{ csrf_token() }}
+            <button class="btn danger" type="submit">Delete thought & day history</button>
+        </form>
+    </div>
+{% else %}
+    <p>No thought of the day set yet.</p>
+{% endif %}
+
+<form method="POST" action="{{ url_for('admin_set_thought') }}" style="margin-top: 16px;">
+    {{ csrf_token() }}
+    <label>Update thought of the day</label><br>
+    <textarea name="text" rows="2" style="width:100%;" required></textarea><br><br>
+    <button class="btn primary" type="submit">Set thought</button>
+</form>
+
+<hr>
+
+<!-- Users: only identity and role, no mood/journal history -->
+<h3>Members</h3>
+
+<table border="1" cellpadding="6" cellspacing="0" style="width:100%; border-collapse: collapse;">
+    <thead>
+        <tr>
+            <th>User ID</th>
+            <th>Username</th>
+            <th>Role</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.role }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Resources (books, PDFs, links, etc.) -->
+<h3>Add resource (book, PDF, link)</h3>
+
+<form method="POST" action="{{ url_for('admin_add_resource') }}" enctype="multipart/form-data">
+    {{ csrf_token() }}
+    <label>Title</label><br>
+    <input type="text" name="title" style="width:100%;" required><br><br>
+
+    <label>Description</label><br>
+    <textarea name="description" rows="2" style="width:100%;"></textarea><br><br>
+
+    <label>Exercises / Notes</label><br>
+    <textarea name="exercises" rows="2" style="width:100%;"></textarea><br><br>
+
+    <label>URL (optional)</label><br>
+    <input type="url" name="url" style="width:100%;"><br><br>
+
+    <label>Type</label><br>
+    <select name="kind" style="width:100%;">
+        <option value="pdf">PDF</option>
+        <option value="quote">Quote</option>
+        <option value="link">Link</option>
+        <option value="other">Other</option>
+    </select><br><br>
+
+    <label>Upload PDF (optional)</label><br>
+    <input type="file" name="file" accept=".pdf"><br><br>
+
+    <button class="btn primary" type="submit">Add resource</button>
+</form>
+
+<h3 style="margin-top:24px;">Existing resources</h3>
+
+<div class="resource-list">
+    {% for r in resources %}
+    <div class="resource-card" style="border:1px solid #ccc; padding:8px; margin-bottom:8px;">
+        <h4>
+            {% if r.kind == "pdf" %} 📄
+            {% elif r.kind == "quote" %} 💬
+            {% elif r.kind == "link" %} 🔗
+            {% else %} ⭐
+            {% endif %}
+            {{ r.title }}
+        </h4>
+
+        {% if r.description %}
+            <p>{{ r.description }}</p>
+        {% endif %}
+
+        {% if r.exercises %}
+            <p><b>Exercises / Notes:</b> {{ r.exercises }}</p>
+        {% endif %}
+
+        {% if r.url %}
+            <p>
+                <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Open link</a>
+            </p>
+        {% endif %}
+
+        {% if r.file_path %}
+            <p>
+                <!-- View inline in browser -->
+                <a href="{{ url_for('resource_file', rid=r.id) }}" target="_blank" rel="noopener noreferrer">
+                    View PDF
+                </a>
+                <!-- Forced download -->
+                &nbsp;|&nbsp;
+                <a href="{{ url_for('resource_file_download', rid=r.id) }}">
+                    Download PDF
+                </a>
+            </p>
+        {% endif %}
+
+        <p class="muted">Type: {{ r.kind }} | Added: {{ r.created_at }}</p>
+
+        <a class="btn" href="{{ url_for('admin_edit_resource', rid=r.id) }}">Edit</a>
+
+        <form method="POST"
+              action="{{ url_for('admin_delete_resource', rid=r.id) }}"
+              onsubmit="return confirm('Delete this resource?');"
+              style="display:inline;">
+            {{ csrf_token() }}
+            <button class="btn danger" type="submit">Delete</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

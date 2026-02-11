@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="resources-wrapper">
+
+  <header class="resources-header" aria-labelledby="resources-title">
+    <h2 id="resources-title">Helpful resources</h2>
+    <p class="resources-subtitle">
+      Safety information, grounding tools, and the books/links you’ve saved for tough days.
+    </p>
+  </header>
+
+  <!-- Top row: emergency + exercises -->
+  <div class="resources-row" role="region" aria-label="Quick resources">
+
+    <!-- Emergency support box -->
+    <section class="resource-panel resource-panel--alert" aria-labelledby="emergency-heading">
+      <div class="resource-panel__inner">
+        <header class="resource-panel__header">
+          <span class="resource-panel__icon" aria-hidden="true">⚠️</span>
+          <div>
+            <h3 id="emergency-heading">In case of emergency</h3>
+            <p class="resource-panel__hint">Keep these numbers somewhere easy to reach.</p>
+          </div>
+        </header>
+
+        <div class="resource-panel__body">
+          <p>
+            If you are in immediate danger or thinking about harming yourself,
+            please contact local emergency services right away.
+          </p>
+
+          <ul class="resource-list-bullets">
+            <li><strong>India:</strong> KIRAN Mental Health Helpline – 1800-599-0019 (24/7)</li>
+            <li>
+              <strong>Global directory:</strong>
+              <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" aria-label="Find a helpline in your country (opens in new tab)">
+                Find a helpline in your country
+              </a>
+            </li>
+            <li><strong>United States:</strong> Call or text 988 for the Suicide &amp; Crisis Lifeline</li>
+          </ul>
+
+          <p class="resource-panel__note">
+            This app cannot provide crisis support or emergency services.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick grounding / calming exercises -->
+    <section class="resource-panel" aria-labelledby="calming-heading">
+      <div class="resource-panel__inner">
+        <header class="resource-panel__header">
+          <span class="resource-panel__icon" aria-hidden="true">🫧</span>
+          <div>
+            <h3 id="calming-heading">Quick calming exercises</h3>
+            <p class="resource-panel__hint">Tiny steps you can repeat any time.</p>
+          </div>
+        </header>
+
+        <div class="resource-panel__body">
+          <ol class="resource-exercise-list">
+            <li>
+              <strong>5–4–3–2–1 grounding:</strong>
+              Notice 5 things you can see, 4 you can feel, 3 you can hear, 2 you can smell, and 1 you can taste.
+            </li>
+            <li>
+              <strong>Breathing pause:</strong>
+              Inhale gently for 4 seconds, hold for 4, exhale for 6. Repeat for 5 rounds.
+            </li>
+            <li>
+              <strong>Feel your feet:</strong>
+              Place both feet on the floor and notice the contact with the ground for 30–60 seconds.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Supportive external links -->
+  <section class="resource-panel resource-panel--links" aria-labelledby="supportive-links-heading">
+    <div class="resource-panel__inner">
+      <header class="resource-panel__header">
+        <span class="resource-panel__icon" aria-hidden="true">🌐</span>
+        <div>
+          <h3 id="supportive-links-heading">Supportive links</h3>
+          <p class="resource-panel__hint">Trusted places to read and reach out.</p>
+        </div>
+      </header>
+
+      <div class="resource-panel__body">
+        <ul class="resource-link-list">
+          <li>
+            <a href="https://www.nami.org/support-education/nami-helpline/" target="_blank" rel="noopener noreferrer">
+              NAMI HelpLine – information and support (US)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.mind.org.uk/information-support/helplines/" target="_blank" rel="noopener noreferrer">
+              Mind – mental health information and helplines (UK)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.healthyteennetwork.org/thrivology/resources/grounding-exercises/" target="_blank" rel="noopener noreferrer">
+              Grounding exercises collection
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Saved resources -->
+  {% if resources and resources|length > 0 %}
+    <section class="resource-section" aria-labelledby="saved-resources-heading">
+      <h3 id="saved-resources-heading">Your saved books & links</h3>
+
+      <!-- Controls: search + sort -->
+      <div class="resource-controls" role="toolbar" aria-label="Resource controls">
+        <form action="{{ url_for('resources_search') }}" method="get" class="resource-search-form" role="search" aria-label="Search resources">
+          <label for="q" class="sr-only">Search saved resources</label>
+          <input id="q" name="q" type="search" placeholder="Search saved resources" value="{{ request.args.get('q','') }}">
+          <button type="submit" class="btn btn-sm">Search</button>
+        </form>
+
+        <div class="resource-sort">
+          <label for="sort" class="sr-only">Sort resources</label>
+          <select id="sort" name="sort" onchange="this.form && this.form.submit()">
+            <option value="newest" {% if request.args.get('sort') == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Oldest</option>
+            <option value="kind" {% if request.args.get('sort') == 'kind' %}selected{% endif %}>Kind</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="resource-list resource-list--grid" role="list">
+        {% for r in resources %}
+          <article class="resource-card" role="listitem" aria-labelledby="title-{{ loop.index }}">
+            <div class="resource-card__inner">
+
+              <header class="resource-card__header">
+                <h4 id="title-{{ loop.index }}" class="resource-card__title">
+                  {% if r.kind == "pdf" %} 📄
+                  {% elif r.kind == "quote" %} 💬
+                  {% elif r.kind == "link" %} 🔗
+                  {% else %} ⭐
+                  {% endif %}
+                  {{ r.title or "Untitled resource" }}
+                </h4>
+
+                {% if r.kind %}
+                  <span class="resource-card__badge resource-card__badge--{{ r.kind|lower }}">
+                    {{ r.kind|capitalize }}
+                  </span>
+                {% endif %}
+              </header>
+
+              {% if r.subtitle %}
+                <p class="resource-card__subtitle">{{ r.subtitle }}</p>
+              {% endif %}
+
+              {% if r.description %}
+                <p class="resource-card__description">{{ r.description }}</p>
+              {% elif r.desc %}
+                <p class="resource-card__description">{{ r.desc }}</p>
+              {% else %}
+                <p class="resource-card__description resource-card__description--muted">
+                  No description added yet, but this was saved because it may be helpful when you’re struggling.
+                </p>
+              {% endif %}
+
+              {% if r.exercises %}
+                <div class="resource-card__section">
+                  <p><strong>Exercises / Notes</strong></p>
+                  <p>{{ r.exercises }}</p>
+                </div>
+              {% endif %}
+
+              {% if r.tags %}
+                <div class="resource-card__tags" aria-label="tags">
+                  {% for tag in r.tags %}
+                    <a class="resource-tag" href="{{ url_for('resources_by_tag', tag=tag) }}">#{{ tag }}</a>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="resource-card__meta">
+                {% if r.saved_at %}
+                  <time datetime="{{ r.saved_at.isoformat() }}" title="Saved at">{{ r.saved_at.strftime('%b %d, %Y') }}</time>
+                {% endif %}
+                {% if r.source %}
+                  <span class="resource-source" aria-hidden="true">• {{ r.source }}</span>
+                {% endif %}
+              </div>
+
+              <div class="resource-card__actions" role="group" aria-label="Resource actions">
+
+                {# External link (if present) #}
+                {% if r.url %}
+                  <a class="btn btn-sm" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">
+                    Open link
+                  </a>
+                {% endif %}
+
+                {# PDF handling: Open in browser + Download using secure Flask routes #}
+                {% if r.file_path %}
+                  <!-- Open inline in browser using secure route -->
+                  <a class="btn btn-sm btn-secondary"
+                     href="{{ url_for('resource_file', rid=r.id) }}"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     title="Open {{ r.title or 'PDF' }} in a new tab">
+                    Open PDF
+                  </a>
+
+                  <!-- Forced download route -->
+                  <a class="btn btn-sm btn-primary"
+                     href="{{ url_for('resource_file_download', rid=r.id) }}"
+                     title="Download {{ r.title or 'PDF' }}">
+                    Download PDF
+                  </a>
+                {% endif %}
+
+                {# Show edit/delete only for admins (hide for regular users) #}
+                {% if session.get('role') == 'admin' %}
+                  <!-- Edit -->
+                  <a class="btn btn-sm btn-outline" href="{{ url_for('resources_edit', rid=r.id) }}" title="Edit resource">Edit</a>
+
+                  <!-- Delete -->
+                  <form action="{{ url_for('resources_delete', rid=r.id) }}" method="post" class="inline-form"
+                        onsubmit="return confirm('Delete this saved resource?');" style="display:inline;">
+                    {{ csrf_token() }}
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination placeholder -->
+      {% if pagination %}
+        <nav class="pagination" aria-label="Resource pagination">
+          {% if pagination.has_prev %}
+            <a href="{{ url_for('resources_page', page=pagination.prev_num) }}" class="btn">Previous</a>
+          {% endif %}
+          <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+          {% if pagination.has_next %}
+            <a href="{{ url_for('resources_page', page=pagination.next_num) }}" class="btn">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+
+    </section>
+
+  {% else %}
+    <section class="resources-empty" role="region" aria-labelledby="empty-heading">
+      <h3 id="empty-heading">No resources added yet</h3>
+      <p>
+        When you find articles, quotes, or PDFs that feel supportive, you’ll be able to save them here for the days you need them most.
+      </p>
+      <p>
+        <a class="btn btn-primary" href="{{ url_for('resources_create') }}">Add your first resource</a>
+      </p>
+    </section>
+  {% endif %}
+
+</div>
+
+{% endblock %}

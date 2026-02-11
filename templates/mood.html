@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Record Your Mood</h2>
+
+<p class="subtext">
+    Describe how you're feeling right now.
+</p>
+
+<form method="POST" class="mood-form">
+    {{ csrf_token() }}
+    <textarea name="mood_text"
+              class="textarea"
+              placeholder="How do you feel?"
+              required></textarea>
+
+    <button class="btn primary">Save Mood</button>
+</form>
+
+<div style="margin-top:12px;">
+    <a href="/journal" class="btn">View Journal Entries</a>
+    <a href="/mood/history" class="btn">View My Mood Entries</a>
+    <a href="/mood/analytics" class="btn">Mood Analytics</a>
+</div>
+
+{% endblock %}

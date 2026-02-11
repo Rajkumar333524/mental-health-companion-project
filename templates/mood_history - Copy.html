@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Your Mood History</h2>
+<p class="subtext">These are the short mood snapshots you saved.</p>
+
+{% if moods %}
+    {% for m in moods %}
+        <div class="journal-entry" style="position:relative;">
+            <p class="timestamp"><b>{{ m.created_at }}</b></p>
+
+            {% if m.mood_label %}
+                <p><b>Detected:</b> {{ m.mood_label }}</p>
+            {% endif %}
+
+            <p>{{ m.mood_text }}</p>
+
+            <!-- ✅ FIXED DELETE FORM -->
+            <form method="POST"
+                  action="{{ url_for('mood_delete', mid=m.id) }}"
+                  style="margin-top:8px;">
+                
+                {{ csrf_token() }}
+
+                <button type="submit" class="btn small danger">
+                    Delete
+                </button>
+            </form>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="subtext">You have no saved mood entries yet.</p>
+{% endif %}
+
+<div style="margin-top:12px;">
+    <a href="{{ url_for('mood_page') }}" class="btn">Back to Mood</a>
+    <a href="{{ url_for('journal_page') }}" class="btn">View Journal</a>
+</div>
+
+{% endblock %}

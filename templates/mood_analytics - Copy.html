@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Mood Analytics</h2>
+<p class="subtext">View your mood trends daily, weekly, and monthly.</p>
+
+<div style="margin: 15px 0;">
+    <button class="btn" id="btn-daily">Daily</button>
+    <button class="btn" id="btn-weekly">Weekly</button>
+    <button class="btn" id="btn-monthly">Monthly</button>
+</div>
+
+<div style="max-width:900px;">
+    <canvas id="dailyChart" style="max-height:400px;"></canvas>
+    <canvas id="weeklyChart" style="display:none; max-height:400px;"></canvas>
+    <canvas id="monthlyChart" style="display:none; max-height:400px;"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(async function() {
+    // Fetch data from the new JSON endpoint
+    const resp = await fetch('/mood/analytics_data');
+    if (!resp.ok) {
+        document.body.insertAdjacentHTML('beforeend', '<p class="subtext">Unable to load analytics data.</p>');
+        return;
+    }
+    const payload = await resp.json();
+    const dailyLabels = payload.daily.labels || [];
+    const dailyData = payload.daily.scores || [];
+
+    const weeklyLabels = payload.weekly.labels || [];
+    const weeklyData = payload.weekly.scores || [];
+
+    const monthlyLabels = payload.monthly.labels || [];
+    const monthlyData = payload.monthly.scores || [];
+
+    // Helper
+    function createLineChart(canvasId, labels, data, labelText) {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        return new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: labelText,
+                    data: data,
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        suggestedMin: 0,
+                        suggestedMax: 10
+                    }
+                }
+            }
+        });
+    }
+
+    const dailyChart = createLineChart('dailyChart', dailyLabels, dailyData, 'Daily Mood Score');
+    const weeklyChart = createLineChart('weeklyChart', weeklyLabels, weeklyData, 'Weekly Mood Score');
+    const monthlyChart = createLineChart('monthlyChart', monthlyLabels, monthlyData, 'Monthly Mood Score');
+
+    // Show/hide controls
+    const show = id => {
+        document.getElementById('dailyChart').style.display = (id === 'dailyChart') ? 'block' : 'none';
+        document.getElementById('weeklyChart').style.display = (id === 'weeklyChart') ? 'block' : 'none';
+        document.getElementById('monthlyChart').style.display = (id === 'monthlyChart') ? 'block' : 'none';
+    };
+
+    document.getElementById('btn-daily').addEventListener('click', () => show('dailyChart'));
+    document.getElementById('btn-weekly').addEventListener('click', () => show('weeklyChart'));
+    document.getElementById('btn-monthly').addEventListener('click', () => show('monthlyChart'));
+
+    // default
+    show('dailyChart');
+})();
+</script>
+
+{% endblock %}
